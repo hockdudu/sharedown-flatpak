@@ -1,0 +1,13 @@
+diff --git a/preload.js b/preload.js
+index dd62c07..71eaca2 100755
+--- a/preload.js
++++ b/preload.js
+@@ -185,7 +185,7 @@ const SharedownAPI = (() => {
+         const pargs = {
+             executablePath: (customChromeExePath === '' ? _getPuppeteerExecutablePath() : customChromeExePath),
+             headless: false,
+-            args: ['--disable-dev-shm-usage']
++            args: ['--disable-dev-shm-usage', '--no-sandbox']
+         };
+ 
+         if (pargs.executablePath === '')

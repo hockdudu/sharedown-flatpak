@@ -1,0 +1,40 @@
+diff --git a/preload.js b/preload.js
+index dd62c07..3ba9b42 100755
+--- a/preload.js
++++ b/preload.js
+@@ -151,34 +151,7 @@ const SharedownAPI = (() => {
+     }
+ 
+     function _getPuppeteerExecutablePath() {
+-        const basePath = process.cwd();
+-        let chromeDirPath = '/node_modules/puppeteer/chrome';
+-        let ret = '';
+-
+-        if (_isAppPackage) {
+-            const pkgBasePath = isWindows ? basePath : (isMacOS ? __dirname : process.env.APPDIR);
+-
+-            if (isMacOS)
+-                chromeDirPath = _path.join(`${pkgBasePath}.unpacked`, chromeDirPath);
+-            else
+-                chromeDirPath = _path.join(pkgBasePath, 'resources', 'app.asar.unpacked', chromeDirPath);
+-
+-        } else {
+-            chromeDirPath = _path.join(basePath, chromeDirPath);
+-        }
+-
+-        try {
+-            const chromeExe = isWindows ? 'chrome.exe' : (isMacOS ? 'Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' : 'chrome');
+-            const osFold = (_fs.readdirSync(chromeDirPath).filter(file => _getChromeOSFolder(file)))[0];
+-            const osExeFold = (_fs.readdirSync(_path.join(chromeDirPath, osFold)).filter(file => _getChromeOSExeFolder(file)))[0];
+-
+-            ret = _path.join(chromeDirPath, osFold, osExeFold, chromeExe);
+-
+-        } catch (e) {
+-            api.writeLog(`_getPuppeteerExecutablePath:\n${e.message}`);
+-        }
+-
+-        return ret;
++        return '/app/chrome/chrome';
+     }
+ 
+     function _getPuppeteerArgs(customChromeExePath, userdataFold) {

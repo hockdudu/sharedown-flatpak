@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+    <!-- Reverse-DNS is preferred for AppStream IDs -->
+    <id>io.github.kylon.Sharedown</id>
+
+    <name>Sharedown</name>
+    <summary>Electron application to save your Sharepoint videos for offline usage (especially meant for students)</summary>
+
+    <metadata_license>CC0-1.0</metadata_license>
+    <project_license>GPL-3.0-only</project_license>
+
+    <!-- MUST match the installed desktop file id -->
+    <launchable type="desktop-id">io.github.kylon.Sharedown.desktop</launchable>
+
+    <developer id="io.github.kylon">
+        <name>Kylon</name>
+    </developer>
+
+   <description>
+        <p>
+            TODO
+        </p>
+   </description>
+
+    <categories>
+        <category>AudioVideo</category>
+    </categories>
+
+    <keywords>
+    </keywords>
+
+    <provides>
+        <binary>sharedown</binary>
+    </provides>
+
+    <requires>
+        <display_length compare="ge">480</display_length>
+    </requires>
+
+    <url type="homepage">https://github.com/kylon/Sharedown</url>
+    <url type="bugtracker">https://github.com/kylon/Sharedown/issues</url>
+    <url type="vcs-browser">https://github.com/kylon/Sharedown</url>
+
+    <content_rating type="oars-1.1"/>
+</component>

@@ -1,0 +1,35 @@
+# Copied from MPV
+# https://github.com/flathub/io.mpv.Mpv
+name: yt-dlp
+no-autogen: true
+no-make-install: true
+make-args:
+  - yt-dlp
+  - PYTHON=/usr/bin/python3
+post-install:
+  - install yt-dlp /app/bin
+sources:
+  - type: archive
+    url: https://github.com/yt-dlp/yt-dlp/releases/download/2026.03.17/yt-dlp.tar.gz
+    sha256: c74f56fc88a7f9b7c995646f30538974a03dd7609f55257b20594fdeeb1e13df
+    x-checker-data:
+      is-important: true
+      type: json
+      url: https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest
+      version-query: .tag_name
+      url-query: .assets[] | select(.name=="yt-dlp.tar.gz") | .browser_download_url
+
+modules:
+- name: yt-dlp-ejs
+  buildsystem: simple
+  build-commands:
+    - pip3 install --prefix=/app yt_dlp_ejs*.whl
+  sources:
+    - type: file
+      url: https://files.pythonhosted.org/packages/e3/bd/520769863744b669440a924271a6159ddd82ad5ae26b4ac4d4b69e9f8d44/yt_dlp_ejs-0.8.0-py3-none-any.whl
+      sha256: 79300e5fca7f937a1eeede11f0456862c1b41107ce1d726871e0207424f4bdb4
+      x-checker-data:
+        is-important: true
+        type: pypi
+        name: yt-dlp-ejs
+        packagetype: bdist_wheel

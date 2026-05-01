@@ -1,0 +1,94 @@
+id: io.github.kylon.Sharedown
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+base: org.electronjs.Electron2.BaseApp
+base-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.node24
+command: run.sh
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --share=network
+  - --env=XCURSOR_PATH=/run/host/user-share/icons:/run/host/share/icons
+build-options:
+  append-path: /usr/lib/sdk/node24/bin
+#  env:
+#    NPM_CONFIG_LOGLEVEL: info
+modules:
+  - name: sharedown
+    buildsystem: simple
+    build-options:
+      env:
+        XDG_CACHE_HOME: /run/build/sharedown/flatpak-node/cache
+        npm_config_cache: /run/build/sharedown/flatpak-node/npm-cache
+        npm_config_offline: 'true'
+        npm_package_config_node_gyp_nodedir: /usr/lib/sdk/node24
+        PUPPETEER_CACHE_DIR: /run/build/sharedown/puppeteer-cache
+        PUPPETEER_CHROME_VERSION: 145.0.7632.77
+        PUPPETEER_CHROME_HEADLESS_SHELL_VERSION: 145.0.7632.77
+    build-commands:
+      - jq '.build.linux.target="dir"' <<<$(<package.json) > package.json
+      # Install npm dependencies
+      - npm install --offline
+      # Build the app; in this example the `dist` script
+      # in package.json runs electron-builder
+      - |
+        . ../flatpak-node/electron-builder-arch-args.sh
+        npm run dist -- $ELECTRON_BUILDER_ARCH_ARGS --linux --dir
+      # Bundle app and dependencies
+      - cp -a dist/linux*unpacked /app/main
+      # Install app wrapper
+      - install -Dm755 -t /app/bin/ ../run.sh
+      # Install AppStream metadata
+      - install -Dm644 io.github.kylon.Sharedown.metainfo.xml /app/share/metainfo/io.github.kylon.Sharedown.metainfo.xml
+      # Install desktop file and icon
+      - install -Dm644 io.github.kylon.Sharedown.desktop /app/share/applications/io.github.kylon.Sharedown.desktop
+      - install -Dm644 build/icon.png /app/share/icons/hicolor/512x512/apps/io.github.kylon.Sharedown.png
+      # Install Chrome to unified directory
+      - cp -a /run/build/sharedown/puppeteer-cache/chrome/linux-145.0.7632.77/chrome-linux64/ /app/chrome/
+    subdir: main
+    sources:
+      - type: git
+        url: https://github.com/kylon/Sharedown.git
+        commit: 5d0cbe2d25de6e288e35bd549f436b090d6e287a
+        dest: main
+      - type: patch
+        paths:
+        - patches/0001-Use-hardcoded-puppeteer-executable-path.patch
+        - patches/0002-Disable-beforePack.js.patch
+        - patches/0003-Disable-Chrome-Sandbox.patch
+        dest: main
+      - type: file
+        path: io.github.kylon.Sharedown.desktop
+        dest: main
+      - type: file
+        path: io.github.kylon.Sharedown.metainfo.xml
+        dest: main
+
+      # NPM sources
+      - flatpak/generated-sources.json
+
+      # Wrapper to launch the app
+      - type: script
+        dest-filename: run.sh
+        commands:
+          - zypak-wrapper.sh /app/main/sharedown "$@"
+
+      # Chrome for Puppeteer
+      - type: file
+        url: https://storage.googleapis.com/chrome-for-testing-public/145.0.7632.77/linux64/chrome-linux64.zip
+        sha256: e816d455d0f6a510541206ac7a52d6a1854d1c436843536206bc50e376c8f974
+        dest: puppeteer-cache/chrome
+        dest-filename: 145.0.7632.77-chrome-linux64.zip
+      - type: file
+        url: https://storage.googleapis.com/chrome-for-testing-public/145.0.7632.77/linux64/chrome-headless-shell-linux64.zip
+        sha256: 6652fb5003107bc775318af76176e09a7769b01723dac2e2838883314191413e
+        dest: puppeteer-cache/chrome-headless-shell
+        dest-filename: 145.0.7632.77-chrome-headless-shell-linux64.zip
+
+  - flatpak/modules/yt-dlp.yml

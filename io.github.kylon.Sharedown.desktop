@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sharedown
+Comment=Application to download Sharepoint videos, especially meant for students.
+Exec=run.sh
+Icon=io.github.kylon.Sharedown
+Terminal=false
+Categories=Utility;
